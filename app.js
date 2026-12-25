@@ -1,54 +1,51 @@
-const tabs = [...document.querySelectorAll('.tab')];
-const panels = [...document.querySelectorAll('.panel')];
-function showTab(name){
-  tabs.forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
-  panels.forEach(p=>p.classList.toggle('active',p.id===name));
-}
-tabs.forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
-document.getElementById('carMode').addEventListener('click',()=>showTab('car'));
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
-
-const frame=document.getElementById('browserFrame');
-const urlInput=document.getElementById('urlInput');
-let historyList=['https://www.google.com'], historyIndex=0;
-function normalizeAddress(raw){
-  let value=raw.trim();
-  if(!value) return null;
-  if(!/^https?:\/\//i.test(value)) value='https://'+value;
-  try { const u=new URL(value); if(!['http:','https:'].includes(u.protocol)) return null; return u.href; }
-  catch { return null; }
-}
-function navigate(url,add=true){
-  const safe=normalizeAddress(url); if(!safe){alert('Проверь адрес сайта');return;}
-  frame.src=safe; urlInput.value=safe;
-  if(add){historyList=historyList.slice(0,historyIndex+1);historyList.push(safe);historyIndex++;}
-}
-document.getElementById('addressForm').addEventListener('submit',e=>{e.preventDefault();navigate(urlInput.value)});
-document.getElementById('backBtn').addEventListener('click',()=>{if(historyIndex>0){historyIndex--;navigate(historyList[historyIndex],false)}});
-document.getElementById('forwardBtn').addEventListener('click',()=>{if(historyIndex<historyList.length-1){historyIndex++;navigate(historyList[historyIndex],false)}});
-document.getElementById('reloadBtn').addEventListener('click',()=>{frame.src=frame.src});
-document.getElementById('externalBtn').addEventListener('click',()=>{const u=normalizeAddress(urlInput.value);if(u)window.open(u,'_blank','noopener')});
-
-function youtubeId(raw){
-  const s=raw.trim();
-  if(/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
-  try{
-    const u=new URL(s);
-    if(u.hostname==='youtu.be'){const id=u.pathname.slice(1).split('/')[0];return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;}
-    if(['youtube.com','www.youtube.com','m.youtube.com'].includes(u.hostname)){
-      const id=u.searchParams.get('v');if(id && /^[A-Za-z0-9_-]{11}$/.test(id)) return id;
-      const m=u.pathname.match(/\/(?:embed|shorts)\/([A-Za-z0-9_-]{11})/); if(m) return m[1];
-    }
-  }catch{}
-  return null;
-}
-function loadYoutube(raw){
-  const id=youtubeId(raw);
-  if(!id){alert('Вставь корректную ссылку YouTube или ID видео');return;}
-  document.getElementById('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+id;
-  document.getElementById('youtubeInput').value=raw;
-  document.getElementById('youtubeOpen').dataset.url='https://www.youtube.com/watch?v='+id;
-}
-document.getElementById('youtubeForm').addEventListener('submit',e=>{e.preventDefault();loadYoutube(document.getElementById('youtubeInput').value)});
-document.getElementById('youtubeOpen').addEventListener('click',()=>window.open(document.getElementById('youtubeOpen').dataset.url||'https://www.youtube.com','_blank','noopener'));
-if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+'use strict';
+const $=id=>document.getElementById(id);
+const dict={
+ ru:{edition:'Медиа на iPhone',browser:'Браузер',favorites:'Избранное',history:'История',address:'Адрес или запрос',open:'Открыть',back:'Назад',forward:'Вперёд',reload:'Обновить',favorite:'В избранное',safari:'В Safari ↗',browseStart:'Открой любой сайт',browseHint:'Введи адрес сайта или поисковый запрос.',frameHint:'Если сайт запрещает встраивание, открой его в Safari. Назад и вперёд работают для адресов, введённых здесь.',ytInput:'Название, ссылка или ID видео',find:'Найти',videoStart:'Найди или открой видео',videoHint:'Поиск по названию откроет YouTube. Вставь ссылку для встроенного плеера.',expand:'Развернуть',collapse:'Свернуть',ytOpen:'Открыть YouTube ↗',ytHint:'Полноэкранный режим доступен в плеере, если поддерживается браузером. Некоторые видео доступны только на YouTube.',clear:'Очистить',saveHistory:'Сохранять историю на устройстве',phoneOnly:'PWA для телефона. Не CarPlay.',emptyFavorites:'Пока нет избранного. Нажми ☆ рядом с сайтом или видео.',emptyHistory:'История пока пуста.',removed:'Удалено',added:'Добавлено в избранное',invalid:'Проверь адрес.',badVideo:'Вставь корректную ссылку YouTube или введи название.',searchReady:'Результаты поиска открываются на YouTube.',search:'Поиск',video:'Видео',website:'Сайт',delete:'Удалить',removeFavorite:'Убрать из избранного',cleared:'История очищена',searchOpen:'Результаты на YouTube ↗',storageError:'Не удалось сохранить данные. Проверь настройки браузера.'},
+ en:{edition:'Media for iPhone',browser:'Browser',favorites:'Favorites',history:'History',address:'Address or search',open:'Open',back:'Back',forward:'Forward',reload:'Reload',favorite:'Add to favorites',safari:'Open in Safari ↗',browseStart:'Open a website',browseHint:'Enter a website address or search term.',frameHint:'If a website blocks embedding, open it in Safari. Back and forward apply to addresses entered here.',ytInput:'Title, video link or ID',find:'Find',videoStart:'Find or open a video',videoHint:'Search by title opens YouTube. Paste a link for the embedded player.',expand:'Expand',collapse:'Minimize',ytOpen:'Open YouTube ↗',ytHint:'Use the player’s fullscreen button when supported. Some videos are only available on YouTube.',clear:'Clear',saveHistory:'Save history on this device',phoneOnly:'Phone PWA. Not CarPlay.',emptyFavorites:'No favorites yet. Select ☆ beside a site or video.',emptyHistory:'No history yet.',removed:'Removed',added:'Added to favorites',invalid:'Check the address.',badVideo:'Enter a valid YouTube link or a video title.',searchReady:'Search results open on YouTube.',search:'Search',video:'Video',website:'Website',delete:'Remove',removeFavorite:'Remove from favorites',cleared:'History cleared',searchOpen:'Results on YouTube ↗',storageError:'Could not save data. Check browser settings.'},
+ ka:{edition:'მედია iPhone-ისთვის',browser:'ბრაუზერი',favorites:'რჩეული',history:'ისტორია',address:'მისამართი ან საძიებო სიტყვა',open:'გახსნა',back:'უკან',forward:'წინ',reload:'განახლება',favorite:'რჩეულებში დამატება',safari:'Safari-ში გახსნა ↗',browseStart:'გახსენი ვებგვერდი',browseHint:'შეიყვანე მისამართი ან საძიებო სიტყვა.',frameHint:'თუ საიტი ჩაშენებას კრძალავს, გახსენი Safari-ში. უკან და წინ მუშაობს აქ შეყვანილი მისამართებისთვის.',ytInput:'სათაური, ბმული ან ვიდეოს ID',find:'ძებნა',videoStart:'მოძებნე ან გახსენი ვიდეო',videoHint:'სათაურით ძებნა გახსნის YouTube-ს. ჩასვი ბმული ჩაშენებული პლეერისთვის.',expand:'გაფართოება',collapse:'ჩაკეცვა',ytOpen:'YouTube-ის გახსნა ↗',ytHint:'სრული ეკრანი გამოიყენე პლეერიდან, თუ ბრაუზერი მხარს უჭერს. ზოგი ვიდეო მხოლოდ YouTube-ზეა ხელმისაწვდომი.',clear:'გასუფთავება',saveHistory:'ისტორიის შენახვა ამ მოწყობილობაზე',phoneOnly:'PWA ტელეფონისთვის, არა CarPlay.',emptyFavorites:'რჩეული ცარიელია. საიტის ან ვიდეოს გვერდით დააჭირე ☆.',emptyHistory:'ისტორია ცარიელია.',removed:'წაიშალა',added:'დაემატა რჩეულებში',invalid:'შეამოწმე მისამართი.',badVideo:'შეიყვანე YouTube-ის სწორი ბმული ან ვიდეოს სათაური.',searchReady:'ძიების შედეგები იხსნება YouTube-ზე.',search:'ძებნა',video:'ვიდეო',website:'ვებგვერდი',delete:'წაშლა',removeFavorite:'რჩეულებიდან წაშლა',cleared:'ისტორია გასუფთავდა',searchOpen:'შედეგები YouTube-ზე ↗',storageError:'მონაცემები ვერ შეინახა. შეამოწმე ბრაუზერის პარამეტრები.'}
+};
+const prefix='elantra-v03-';
+function read(key,fallback){try{const raw=localStorage.getItem(prefix+key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}}
+function write(key,value){try{localStorage.setItem(prefix+key,JSON.stringify(value));return true}catch{say('storageError');return false}}
+let lang=read('language','ru');if(!dict[lang])lang='ru';
+const t=key=>dict[lang][key]||dict.ru[key]||key;
+let favorites=read('favorites',[]), history=read('history',[]);
+if(!Array.isArray(favorites))favorites=[];
+if(!Array.isArray(history))history=[];
+let keepHistory=read('history-enabled',true)!==false;
+let active='browser',page=null,video=null,ytSearch=null,stack=[],position=-1,noticeTimer;
+function say(key){$('notice').textContent=t(key);clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{$('notice').textContent=''},3800)}
+function setLanguage(value){lang=dict[value]?value:'ru';document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));document.querySelectorAll('[data-label]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.label)));updateControls();renderLists();$('notice').textContent=''}
+function showTab(name){active=name;document.body.classList.remove('theater');document.querySelectorAll('.tab').forEach(e=>{const selected=e.dataset.tab===name;e.classList.toggle('active',selected);e.setAttribute('aria-selected',String(selected))});document.querySelectorAll('.panel').forEach(e=>e.hidden=e.id!==name);updateControls();if(name==='favorites'||name==='history')renderLists()}
+function safeExternal(raw){try{const u=new URL(raw);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null}catch{return null}}
+function normalizeAddress(raw){const s=raw.trim();if(!s)return null;if(/^[a-z][a-z0-9+.-]*:/i.test(s)&&!/^https?:/i.test(s))return null;if(/^https?:\/\//i.test(s))return safeExternal(s);if(!/\s/.test(s)&&s.includes('.'))return safeExternal('https://'+s);return 'https://www.google.com/search?q='+encodeURIComponent(s)}
+function youtubeId(raw){const s=raw.trim();if(/^[A-Za-z0-9_-]{11}$/.test(s))return s;try{const u=new URL(/^https?:\/\//.test(s)?s:'https://'+s);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return null;let id=null;if(u.hostname==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(u.hostname)){id=u.searchParams.get('v');if(!id){const parts=u.pathname.split('/');if(['shorts','embed','live'].includes(parts[1]))id=parts[2]}}return /^[A-Za-z0-9_-]{11}$/.test(id||'')?id:null}catch{return null}}
+function validEntry(e){return e&&['website','video','search'].includes(e.type)&&typeof e.title==='string'&&typeof e.url==='string'&&safeExternal(e.url)&&(e.type!=='video'||youtubeId(e.url))}
+favorites=favorites.filter(validEntry).slice(0,150);history=history.filter(validEntry).slice(0,100);
+function key(e){return e.type+'|'+e.url}
+function remember(e){if(!keepHistory)return;history=[{...e,time:Date.now()},...history.filter(x=>key(x)!==key(e))].slice(0,100);write('history',history)}
+function favorite(e){if(!e)return;const existing=favorites.some(x=>key(x)===key(e));favorites=existing?favorites.filter(x=>key(x)!==key(e)):[e,...favorites].slice(0,150);write('favorites',favorites);updateControls();renderLists();say(existing?'removed':'added')}
+function setFavoriteButton(id,e){const b=$(id);const saved=e&&favorites.some(x=>key(x)===key(e));b.disabled=!e;b.textContent=saved?'★':'☆';b.classList.toggle('saved',!!saved);b.setAttribute('aria-label',t(saved?'removeFavorite':'favorite'));b.setAttribute('aria-pressed',String(!!saved))}
+function navigate(raw,add=true,record=true){const url=normalizeAddress(raw);if(!url){say('invalid');return}page={type:'website',title:raw.trim(),url};$('urlInput').value=url;$('browserFrame').src=url;$('browserView').hidden=false;$('browserEmpty').hidden=true;if(add){stack=stack.slice(0,position+1);stack.push(page);position=stack.length-1}if(record)remember(page);updateControls()}
+function openVideo(id,record=true){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;video={type:'video',title:'YouTube · '+id,url:'https://www.youtube.com/watch?v='+id};ytSearch=null;$('youtubeInput').value=video.url;$('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+id;$('videoWrap').hidden=false;$('videoEmpty').hidden=true;if(record)remember(video);updateControls()}
+function searchVideo(raw){const q=raw.trim();if(!q)return;const id=youtubeId(q);if(id){openVideo(id);return}if(/^https?:\/\//i.test(q)||/^(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\//i.test(q)){say('badVideo');return}const url='https://www.youtube.com/results?search_query='+encodeURIComponent(q);ytSearch={type:'search',title:q,url};video=null;$('youtubeFrame').src='about:blank';$('videoWrap').hidden=true;$('videoEmpty').hidden=false;document.body.classList.remove('theater');remember(ytSearch);updateControls();window.open(url,'_blank','noopener,noreferrer');say('searchReady')}
+function updateControls(){const ext=$('externalBtn');ext.classList.toggle('disabled',!page);if(page)ext.href=page.url;else ext.removeAttribute('href');$('backBtn').disabled=position<=0;$('forwardBtn').disabled=position>=stack.length-1;$('reloadBtn').disabled=!page;setFavoriteButton('savePage',page);setFavoriteButton('saveVideo',video||ytSearch);$('theaterBtn').disabled=!video;$('theaterBtn').textContent=t(document.body.classList.contains('theater')?'collapse':'expand');$('youtubeOpen').href=video?.url||ytSearch?.url||'https://www.youtube.com/';$('youtubeOpen').textContent=t(ytSearch?'searchOpen':'ytOpen');$('clearHistory').disabled=!history.length;$('historyEnabled').checked=keepHistory}
+function openEntry(e){if(!validEntry(e))return;if(e.type==='video'){showTab('youtube');openVideo(youtubeId(e.url))}else if(e.type==='search'){showTab('youtube');$('youtubeInput').value=e.title;searchVideo(e.title)}else{showTab('browser');navigate(e.url)}}
+function renderList(container,entries,isFavorites){container.replaceChildren();if(!entries.length){const p=document.createElement('p');p.className='empty-list';p.textContent=t(isFavorites?'emptyFavorites':'emptyHistory');container.append(p);return}for(const e of entries){const row=document.createElement('div');row.className='item';const main=document.createElement('button');main.className='item-main';main.type='button';const sym=document.createElement('span');sym.className='item-symbol';sym.textContent=e.type==='website'?'◉':e.type==='video'?'▶':'⌕';const title=document.createElement('span');title.className='item-title';title.textContent=e.title;const small=document.createElement('small');small.textContent=t(e.type)+' · '+new URL(e.url).hostname;title.append(small);main.append(sym,title);main.addEventListener('click',()=>openEntry(e));const del=document.createElement('button');del.className='item-delete';del.textContent='×';del.setAttribute('aria-label',t('delete')+' '+e.title);del.addEventListener('click',()=>{if(isFavorites){favorites=favorites.filter(x=>key(x)!==key(e));write('favorites',favorites)}else{history=history.filter(x=>key(x)!==key(e));write('history',history)}renderLists();updateControls();say('removed')});row.append(main,del);container.append(row)}}
+function renderLists(){renderList($('favoriteList'),favorites,true);renderList($('historyList'),history,false)}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.querySelectorAll('[data-url]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.url)));
+$('language').addEventListener('change',e=>{setLanguage(e.target.value);write('language',lang)});
+$('addressForm').addEventListener('submit',e=>{e.preventDefault();navigate($('urlInput').value)});
+$('backBtn').addEventListener('click',()=>{if(position>0){position--;navigate(stack[position].url,false,false)}});
+$('forwardBtn').addEventListener('click',()=>{if(position<stack.length-1){position++;navigate(stack[position].url,false,false)}});
+$('reloadBtn').addEventListener('click',()=>{if(page)$('browserFrame').src=page.url});
+$('savePage').addEventListener('click',()=>favorite(page));
+$('youtubeForm').addEventListener('submit',e=>{e.preventDefault();searchVideo($('youtubeInput').value)});
+$('saveVideo').addEventListener('click',()=>favorite(video||ytSearch));
+$('theaterBtn').addEventListener('click',()=>{if(video){document.body.classList.toggle('theater');updateControls()}});
+$('clearHistory').addEventListener('click',()=>{history=[];write('history',history);renderLists();updateControls();say('cleared')});
+$('historyEnabled').addEventListener('change',e=>{keepHistory=e.target.checked;write('history-enabled',keepHistory);updateControls()});
+setLanguage(lang);showTab('browser');
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

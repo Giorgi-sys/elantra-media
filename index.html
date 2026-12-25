@@ -1,65 +1,59 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101318">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css">
-  <title>Elantra Media</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121622">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./style.css?v=03">
+<title>Elantra Media</title>
 </head>
 <body>
-  <header>
-    <div class="brand"><span class="mark">E</span><div><strong>Elantra Media</strong><small>iPhone edition</small></div></div>
-    <button id="carMode" class="mode">Car Mode</button>
-  </header>
-
-  <main>
-    <nav class="tabs" aria-label="Разделы">
-      <button class="tab active" data-tab="browser">🌐 Browser</button>
-      <button class="tab" data-tab="youtube">▶ YouTube</button>
-      <button class="tab" data-tab="car">🚘 Car Mode</button>
-    </nav>
-
-    <section id="browser" class="panel active">
-      <form id="addressForm" class="address">
-        <input id="urlInput" type="text" inputmode="url" autocomplete="url" value="https://www.google.com" aria-label="Адрес сайта">
-        <button type="submit">Открыть</button>
-      </form>
-      <div class="browserActions">
-        <button id="backBtn" aria-label="Назад">←</button>
-        <button id="forwardBtn" aria-label="Вперёд">→</button>
-        <button id="reloadBtn" aria-label="Обновить">↻</button>
-        <button id="externalBtn">Открыть в Safari ↗</button>
-      </div>
-      <p class="hint">Некоторые сайты запрещают отображение внутри встроенного окна. Для них используй «Открыть в Safari».</p>
-      <iframe id="browserFrame" title="Веб-браузер" src="about:blank" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    </section>
-
-    <section id="youtube" class="panel">
-      <form id="youtubeForm" class="address">
-        <input id="youtubeInput" type="text" placeholder="Ссылка или ID видео YouTube" aria-label="YouTube ссылка">
-        <button type="submit">Загрузить</button>
-      </form>
-      <div class="videoWrap">
-        <iframe id="youtubeFrame" title="YouTube player" src="about:blank" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      </div>
-      <p class="hint">Используется официальный встроенный плеер YouTube. Доступность видео зависит от настроек автора, региона и правил YouTube.</p>
-      <button id="youtubeOpen" class="wide secondary">Открыть YouTube в Safari ↗</button>
-    </section>
-
-    <section id="car" class="panel carPanel">
-      <div class="carHeading">Car Mode</div>
-      <p>Упрощённый интерфейс для использования на стоянке. Это экран внутри PWA, а не отдельное приложение в CarPlay.</p>
-      <button class="bigAction" data-go="youtube">▶<span>YouTube</span></button>
-      <button class="bigAction" data-go="browser">🌐<span>Browser</span></button>
-      <div class="safety">Видео смотри только на стоянке. Приложение не определяет движение автомобиля; не взаимодействуй с телефоном за рулём.</div>
-    </section>
-  </main>
-
-  <footer>Elantra Media · версия 0.2 · Неофициальный проект</footer>
-  <script src="app.js"></script>
+<header><div class="top"><div class="brand"><img src="./icon-192.png" alt="" width="44" height="44"><div><strong>Elantra Media</strong><span data-i="edition">Медиа на iPhone</span></div></div><select id="language" aria-label="Language"><option value="ru">RU</option><option value="en">EN</option><option value="ka">KA</option></select></div></header>
+<main>
+<nav class="tabs" aria-label="Sections">
+<button type="button" class="tab active" data-tab="browser" aria-selected="true"><span aria-hidden="true">◉</span><span data-i="browser">Браузер</span></button>
+<button type="button" class="tab" data-tab="youtube" aria-selected="false"><span aria-hidden="true">▶</span><span>YouTube</span></button>
+<button type="button" class="tab" data-tab="favorites" aria-selected="false"><span aria-hidden="true">☆</span><span data-i="favorites">Избранное</span></button>
+<button type="button" class="tab" data-tab="history" aria-selected="false"><span aria-hidden="true">◷</span><span data-i="history">История</span></button>
+</nav>
+<section id="browser" class="panel">
+<h1 data-i="browser">Браузер</h1>
+<form id="addressForm" class="address">
+<input id="urlInput" type="text" inputmode="url" autocomplete="off" data-ph="address" data-label="address" placeholder="Адрес или запрос" aria-label="Адрес или запрос" required>
+<button type="submit" class="primary" data-i="open">Открыть</button>
+</form>
+<div class="actions">
+<button id="backBtn" data-label="back" aria-label="Назад" disabled>←</button>
+<button id="forwardBtn" data-label="forward" aria-label="Вперёд" disabled>→</button>
+<button id="reloadBtn" data-label="reload" aria-label="Обновить" disabled>↻</button>
+<button id="savePage" data-label="favorite" aria-label="В избранное" disabled>☆</button>
+<a id="externalBtn" class="action-link disabled" target="_blank" rel="noopener noreferrer" data-i="safari">В Safari ↗</a>
+</div>
+<div id="browserEmpty" class="empty"><span class="emptyGlyph">◉</span><strong data-i="browseStart">Открой любой сайт</strong><p data-i="browseHint">Введи адрес сайта или поисковый запрос.</p><div class="quick"><button data-url="https://www.google.com">Google ↗</button><button data-url="https://www.wikipedia.org/">Wikipedia ↗</button></div></div>
+<div id="browserView" class="framebox" hidden><iframe id="browserFrame" title="Browser" src="about:blank" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<p class="hint" data-i="frameHint">Если сайт запрещает встраивание, открой его в Safari. Назад и вперёд работают для адресов, введённых здесь.</p>
+</section>
+<section id="youtube" class="panel" hidden>
+<h1>YouTube</h1>
+<form id="youtubeForm" class="address">
+<input id="youtubeInput" type="search" autocomplete="off" data-ph="ytInput" data-label="ytInput" placeholder="Название, ссылка или ID видео" aria-label="Название, ссылка или ID видео" required>
+<button type="submit" class="primary" data-i="find">Найти</button>
+</form>
+<div id="videoEmpty" class="empty player-empty"><span class="emptyGlyph playGlyph">▶</span><strong data-i="videoStart">Найди или открой видео</strong><p data-i="videoHint">Поиск по названию откроет YouTube. Вставь ссылку для встроенного плеера.</p></div>
+<div id="videoWrap" class="videoWrap" hidden><iframe id="youtubeFrame" title="YouTube" src="about:blank" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div class="actions videoActions"><button id="theaterBtn" data-i="expand" disabled>Развернуть</button><button id="saveVideo" data-label="favorite" aria-label="В избранное" disabled>☆</button><a id="youtubeOpen" class="action-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" data-i="ytOpen">Открыть YouTube ↗</a></div>
+<p class="hint" data-i="ytHint">Полноэкранный режим доступен в плеере, если поддерживается браузером. Некоторые видео доступны только на YouTube.</p>
+</section>
+<section id="favorites" class="panel" hidden><h1 data-i="favorites">Избранное</h1><div id="favoriteList" class="items"></div></section>
+<section id="history" class="panel" hidden><div class="section-title"><h1 data-i="history">История</h1><button id="clearHistory" class="subtle" data-i="clear">Очистить</button></div><label class="toggle"><input type="checkbox" id="historyEnabled" checked><span data-i="saveHistory">Сохранять историю на устройстве</span></label><div id="historyList" class="items"></div></section>
+<div id="notice" role="status" aria-live="polite"></div>
+</main>
+<footer><span>Elantra Media · v0.3</span><span data-i="phoneOnly">PWA для телефона. Не CarPlay.</span></footer>
+<script src="./app.js?v=03" defer></script>
 </body>
 </html>

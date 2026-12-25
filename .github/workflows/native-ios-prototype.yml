@@ -1,0 +1,33 @@
+name: Native iPhone prototype
+on:
+  push:
+    branches: [native-iphone-prototype]
+    paths:
+      - 'native-ios/**'
+      - '.github/workflows/native-ios-prototype.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator-build:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: command -v xcodegen || brew install xcodegen
+      - name: Generate project
+        working-directory: native-ios
+        run: xcodegen generate
+      - name: Compile iOS simulator app
+        working-directory: native-ios
+        run: |
+          xcodebuild -project ElantraMedia.xcodeproj -scheme ElantraMedia -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Archive simulator product
+        run: |
+          ditto -c -k --keepParent native-ios/build/Build/Products/Debug-iphonesimulator/ElantraMedia.app ElantraMedia-simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElantraMedia-simulator
+          path: ElantraMedia-simulator.zip
+          if-no-files-found: error

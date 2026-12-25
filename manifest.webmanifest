@@ -1,0 +1,9 @@
+{
+  "name": "Elantra Media",
+  "short_name": "Elantra Media",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101318",
+  "theme_color": "#101318",
+  "icons": []
+}
